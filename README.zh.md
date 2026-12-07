@@ -95,10 +95,11 @@ pantheon-harness/
 
 ## 快速开始
 
-1. **方法入口**: [architecture/methodology/harness-methodology.zh.md](./architecture/methodology/harness-methodology.zh.md)
-2. **工作流路由**: [architecture/methodology/workflow-routing.md](./architecture/methodology/workflow-routing.md)
-3. **Harness 协议**: [architecture/harness/](./architecture/harness/)
-4. **引导指南**: [patterns/install.md](./patterns/install.md)
+1. **新项目极简启动（推荐）**: [examples/lean-starter-kit/README.md](./examples/lean-starter-kit/README.md)（5 文件极简套件 + 一页任务卡，源自 [2026 年度实战复盘](./research/2026-annual-ai-dev-retrospective.md)）
+2. **完整方法入口**: [architecture/methodology/harness-methodology.zh.md](./architecture/methodology/harness-methodology.zh.md)
+3. **工作流路由**: [architecture/methodology/workflow-routing.md](./architecture/methodology/workflow-routing.md)
+4. **Harness 协议**: [architecture/harness/](./architecture/harness/)
+5. **引导指南**: [patterns/install.md](./patterns/install.md)
 
 ## 核心文档
 
