@@ -3,7 +3,7 @@ title: Solo Delivery Tiers
 doc_type: Method
 layer: method
 status: Active
-updated_at: 2026-11-23
+updated_at: 2026-12-07
 ---
 
 # Solo Delivery Tiers
@@ -185,6 +185,15 @@ Gate Outcomes: <gate/检查名> caught <拦住了什么> | <gate/检查名> fals
 目的：为 coverage review 和 retirement review 积累传感器命中/误报数据，让 keep / tune / downgrade / remove 决策有据可依，而不是依赖临场回忆。
 
 本行是 guide 级要求（advisory），不新增机械校验；按 sensor 放置策略，等记录习惯稳定、数据被证明有用后，再考虑提升为机械 closeout 检查。
+
+### 6.2 轻量化执行纪律（2026 实战复盘沉淀）
+
+基于 2026 年度三仓实战复盘（见 `research/2026-annual-ai-dev-retrospective.md`），日常执行遵循四条轻量化纪律：
+
+1. **单会话单切片**：一次会话只交付 1 个端到端可验收的垂直切片，开工声明复用既有公共 Helper/组件（防止 AI 按模块横向复制分页、租户过滤、参数解析等样板代码），完成后开启新会话，不再在超长会话里反复“继续”。
+2. **门禁二元分层**：编译/类型检查、单测与核心烟测、高危安全、编码、边界与 UI 契约保持 Blocking；文档 frontmatter、历史任务包/证据 schema、PR 正文格式仪式与代码风格异味（Code Smell）默认 Advisory（CI 可见不阻断）。
+3. **下游真实缺口拉动底座**：`pantheon-base` 不做开放式全面评估或投机性功能扩张，优先按 `pantheon-ops` 实际开发暴露的共享缺口定向演进。
+4. **新项目极简起步**：独立新项目优先直接复用 `examples/lean-starter-kit/` 的 5 文件套件，过程日志与临时截图保留在忽略目录不进 Git。
 
 ## 7. 对 Agent 的直接要求
 

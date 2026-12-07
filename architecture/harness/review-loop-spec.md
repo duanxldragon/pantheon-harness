@@ -3,7 +3,7 @@ title: Review Loop Spec
 doc_type: Contract
 layer: method
 status: Active
-updated_at: 2026-11-23
+updated_at: 2026-12-07
 ---
 
 # Review Loop Spec
@@ -22,6 +22,8 @@ Review 不是总结变更，而是发现：
 - 权限、路由、i18n、审计、可观测性缺口（如项目具备这些能力）
 - 测试和证据不足
 - 上游/下游共享行为风险
+
+**定向路径审查（防无限评估循环）**：Review 必须锚定明确的用户旅程、改动 diff 或指定风险面，优先报告真实可复现的 P0/P1 阻断项与高价值 P2；禁止以“全面评估企业级标准”为名凭空提出功能扩展、过度抽象或纯风格建议。
 
 ## 2. Review 角色
 
