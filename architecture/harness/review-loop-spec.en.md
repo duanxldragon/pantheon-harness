@@ -3,7 +3,7 @@ title: Review Loop Spec
 doc_type: Contract
 layer: method
 status: Active
-updated_at: 2026-11-23
+updated_at: 2026-12-07
 ---
 
 # Review Loop Spec
@@ -22,6 +22,8 @@ Review is not a change summary. It is for finding:
 - permission, routing, i18n, audit, and observability gaps when the repository has those surfaces
 - insufficient tests or evidence
 - upstream/downstream shared-behavior risk
+
+**Scoped path review (prevent infinite audit loops)**: Anchor reviews to concrete user journeys, the change diff, or a named risk surface. Report real reproducible P0/P1 blockers and high-value P2 items; do not invent speculative feature expansions, over-abstractions, or style-only nitpicks to make an audit look exhaustive.
 
 ## 2. Review Roles
 

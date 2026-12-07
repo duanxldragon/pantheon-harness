@@ -11,6 +11,8 @@ The primary agent gathers context, plans, implements, verifies, and fixes findin
 - L2: task packet, durable evidence, risk-matched checks, and review. Security, permission, audit, schema, trust-boundary, release, and gate-policy changes require independent review or an explicit review gap and acceptance gate; self-review cannot be presented as independent approval.
 - Keep repository contracts, UI quality gates, runtime evidence, and downstream compatibility checks. A stronger model does not reduce the task's risk tier.
 - Complete authorized, reversible work without repeated confirmation. Stop only for missing authority, material scope change, an unapproved destructive/external action, or a gate-policy decision. A red gate starts a bounded diagnose/fix/reverify loop; the agent cannot waive it.
+- **One session, one verifiable vertical slice**: Bound each session to one deliverable slice with explicit In/Out, required shared helpers/contracts to reuse (preventing horizontal copy-paste drift across modules), and verifiable acceptance criteria (see `examples/lean-starter-kit/TASK_CARD.md`). Avoid open-ended multi-task "continue" marathons inside a single decaying context; start a fresh session for the next slice.
+- **Blocking vs advisory gates**: Keep real engineering, security, permission, encoding, boundary, UI-contract, and runtime gates blocking; keep pure process ceremony (markdown frontmatter, historical artifact schema drift, PR-body ceremony, and low-risk style smells) advisory so governance supports delivery without creating merge friction.
 
 ## 2. Capability Check at Intake
 
