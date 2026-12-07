@@ -95,10 +95,11 @@ Internal Only (not needed by consumers):
 
 ## Quick Start
 
-1. **Method entry**: [architecture/methodology/harness-methodology.zh.md](./architecture/methodology/harness-methodology.zh.md)
-2. **Workflow routing**: [architecture/methodology/workflow-routing.md](./architecture/methodology/workflow-routing.md)
-3. **Harness protocols**: [architecture/harness/](./architecture/harness/)
-4. **Bootstrap guide**: [patterns/install.md](./patterns/install.md)
+1. **Lean starter kit for new projects (recommended)**: [examples/lean-starter-kit/README.md](./examples/lean-starter-kit/README.md) (5-file minimal kit + one-page task card, distilled from the [2026 annual retrospective](./research/2026-annual-ai-dev-retrospective.md))
+2. **Full method entry**: [architecture/methodology/harness-methodology.zh.md](./architecture/methodology/harness-methodology.zh.md)
+3. **Workflow routing**: [architecture/methodology/workflow-routing.md](./architecture/methodology/workflow-routing.md)
+4. **Harness protocols**: [architecture/harness/](./architecture/harness/)
+5. **Bootstrap guide**: [patterns/install.md](./patterns/install.md)
 
 ## Core Documents
 
