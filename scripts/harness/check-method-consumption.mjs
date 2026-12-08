@@ -43,13 +43,27 @@ function validateEntries(root, source) {
   return entries;
 }
 
-function validateSourceCommit(source, commit, snapshot) {
+function validateSourceCommit(source, commit, snapshot, { allowDescendant = false } = {}) {
   if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error('sourceCommit must be a full Git commit SHA');
   const git = (...args) => execFileSync('git', ['-C', source, ...args], {
     encoding: 'utf8', windowsHide: true, timeout: 5000, maxBuffer: 1024 * 1024,
     stdio: ['ignore', 'pipe', 'pipe'],
   }).trim();
-  if (git('rev-parse', 'HEAD') !== commit) throw new Error('Method checkout does not match sourceCommit');
+  const head = git('rev-parse', 'HEAD');
+  if (head !== commit) {
+    if (!allowDescendant) {
+      throw new Error('Method checkout does not match sourceCommit');
+    }
+    try {
+      execFileSync('git', ['-C', source, 'merge-base', '--is-ancestor', commit, head], {
+        windowsHide: true,
+        timeout: 5000,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+    } catch {
+      throw new Error('Method checkout is not a descendant of pinned sourceCommit');
+    }
+  }
   if (git('show', `${commit}:VERSION`) !== snapshot.methodVersion) throw new Error('Pinned method VERSION differs');
   for (const file of POLICY_FILES) {
     const bytes = execFileSync('git', ['-C', source, 'show', `${commit}:${file}`], {
@@ -61,7 +75,7 @@ function validateSourceCommit(source, commit, snapshot) {
   }
 }
 
-export function checkConsumption({ root, source, update = false, sourceCommit }) {
+export function checkConsumption({ root, source, update = false, sourceCommit, allowDescendant = false }) {
   const snapshot = sourceSnapshot(source);
   const entrypoints = validateEntries(root, source);
   const sourcePath = path.relative(root, source).replaceAll(path.sep, '/') || '.';
@@ -71,7 +85,7 @@ export function checkConsumption({ root, source, update = false, sourceCommit })
   const pin = update ? sourceCommit ?? receipt?.sourceCommit : receipt?.sourceCommit;
   if (sourceCommit && !update) throw new Error('Changing sourceCommit requires --update after review');
   if (pin !== undefined) {
-    validateSourceCommit(source, pin, snapshot);
+    validateSourceCommit(source, pin, snapshot, { allowDescendant });
     expected.sourceCommit = pin;
   }
   if (update) {
@@ -94,10 +108,11 @@ export function checkConsumption({ root, source, update = false, sourceCommit })
 }
 
 function main(argv) {
-  const options = { root: process.cwd(), source: null, update: false };
+  const options = { root: process.cwd(), source: null, update: false, allowDescendant: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--update') options.update = true;
+    else if (arg === '--allow-descendant') options.allowDescendant = true;
     else if (arg === '--source-commit') {
       if (!argv[i + 1] || argv[i + 1].startsWith('--')) throw new Error('--source-commit requires a full commit SHA');
       options.sourceCommit = argv[++i];

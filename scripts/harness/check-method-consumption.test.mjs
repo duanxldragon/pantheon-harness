@@ -163,3 +163,16 @@ test('invalid commit pins and pin changes outside intentional update fail', (t) 
   }
   assert.throws(() => checkConsumption({ ...f, sourceCommit: 'a'.repeat(40) }), /requires --update/);
 });
+
+
+test('allowDescendant permits helper commits on pantheon-harness when the 7 pinned policy files are unchanged', (t) => {
+  const f = fixture(t);
+  const { git, commit } = commitFixture(f.source);
+  checkConsumption({ ...f, update: true, sourceCommit: commit });
+  fs.mkdirSync(path.join(f.source, 'scripts'), { recursive: true });
+  fs.writeFileSync(path.join(f.source, 'scripts', 'helper.mjs'), 'export const ok = true;\n');
+  git('add', '.');
+  git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-m', 'add helper without changing policies');
+  assert.throws(() => checkConsumption(f), /checkout does not match/);
+  assert.doesNotThrow(() => checkConsumption({ ...f, allowDescendant: true }));
+});

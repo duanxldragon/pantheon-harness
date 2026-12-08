@@ -13,6 +13,18 @@ const VALID_VERDICTS = new Set([
   'blocked',
   'approved with documented P2 follow-up',
 ]);
+const PASSING_CLOSURE_VERDICTS = new Set([
+  'approved',
+  'approved with documented P2 follow-up',
+]);
+const STRICT_REVIEW_CLOSURE_FROM = '2026-12-09';
+const SELF_REVIEW_PATTERN = /\b(?:primary[\s-]*agent\s+self[\s-]*review|self[\s-]*review)\b/i;
+
+function isEnforcedGeneration(taskId, enforceFrom) {
+  const datePrefix = /^(\d{4}-\d{2}-\d{2})-/.exec(String(taskId ?? ''))?.[1];
+  if (!datePrefix) return true;
+  return datePrefix >= enforceFrom;
+}
 
 function printHelp() {
   console.log(`Usage:
@@ -20,12 +32,18 @@ function printHelp() {
 }
 
 function parseArgs(argv) {
-  const options = { json: false, strict: false, help: false, root: DEFAULT_ROOT, config: DEFAULT_CONFIG, files: [] };
+  const options = { json: false, strict: false, help: false, root: DEFAULT_ROOT, config: DEFAULT_CONFIG, enforceFrom: STRICT_REVIEW_CLOSURE_FROM, allowOpenVerdict: false, files: [] };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === '--json') options.json = true;
     else if (arg === '--strict') options.strict = true;
-    else if (arg === '--help' || arg === '-h') options.help = true;
+    else if (arg === '--allow-open-verdict') options.allowOpenVerdict = true;
+    else if (arg === '--enforce-from') {
+      const value = argv[index + 1];
+      if (!value) throw new Error('--enforce-from requires YYYY-MM-DD');
+      options.enforceFrom = value;
+      index += 1;
+    } else if (arg === '--help' || arg === '-h') options.help = true;
     else if (arg === '--root') {
       const value = argv[index + 1];
       if (!value) throw new Error('--root requires a path');
@@ -95,7 +113,7 @@ function requireNonEmptyString(object, key, errors, label) {
   if (typeof object[key] !== 'string' || object[key].trim() === '') errors.push(`${label}.${key} must be a non-empty string.`);
 }
 
-function validateReview(filePath, root) {
+function validateReview(filePath, root, { strict = false, enforceFrom = STRICT_REVIEW_CLOSURE_FROM, allowOpenVerdict = false } = {}) {
   const content = fs.readFileSync(filePath, 'utf8');
   const extracted = extractMachineReadableBlock(content);
   const result = { file: toRepoPath(filePath, root), errors: [], warnings: [] };
@@ -112,6 +130,26 @@ function validateReview(filePath, root) {
   requireNonEmptyString(review, 'verdict', result.errors, 'root');
   if (typeof review.verdict === 'string' && !VALID_VERDICTS.has(review.verdict)) {
     result.errors.push(`root.verdict must be one of: ${Array.from(VALID_VERDICTS).join(', ')}.`);
+  } else if (
+    strict &&
+    !allowOpenVerdict &&
+    typeof review.verdict === 'string' &&
+    isEnforcedGeneration(review.taskId, enforceFrom) &&
+    !PASSING_CLOSURE_VERDICTS.has(review.verdict)
+  ) {
+    result.errors.push(
+      `root.verdict "${review.verdict}" cannot pass strict closure; resolve findings until verdict is "approved" or "approved with documented P2 follow-up".`,
+    );
+  }
+  if (
+    strict &&
+    isEnforcedGeneration(review.taskId, enforceFrom) &&
+    (review.tier === 'L2' || review.riskTier === 'L2') &&
+    (SELF_REVIEW_PATTERN.test(String(review.reviewer ?? '')) || /^[-*\s]*(?:\*\*)?Reviewer(?:\*\*)?[：:]\s*.*self[\s-]*review/im.test(content))
+  ) {
+    result.errors.push(
+      'L2 high-risk review cannot be closed by primary-agent self-review; invoke an independent read-only reviewer subagent.',
+    );
   }
   validateStructuralReview(review, result.errors);
   if (!isObject(review.linkage)) {
@@ -237,7 +275,13 @@ function main() {
   const files = options.files.length > 0 ? options.files.map((file) => normalizeInputFile(file, options.root)) : discoverReviewFiles(options.root, config.evidenceDir);
   const results =
     files.length > 0
-      ? files.map((file) => validateReview(file, options.root))
+      ? files.map((file) =>
+          validateReview(file, options.root, {
+            strict: options.strict,
+            enforceFrom: options.enforceFrom,
+            allowOpenVerdict: options.allowOpenVerdict,
+          }),
+        )
       : [buildMissingReviewResult(options.root, config.evidenceDir, options.strict)];
   const errorCount = results.reduce((count, result) => count + result.errors.length, 0);
   if (options.json) {

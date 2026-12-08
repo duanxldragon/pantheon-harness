@@ -29,6 +29,9 @@ The portable method source of truth lives in `patterns/`. Scripts here are gener
 | `check-failure-registry.mjs` | Validates failure registry tables against the portable taxonomy. |
 | `check-doc-frontmatter.mjs` | Validates governed Markdown frontmatter conventions. |
 | `check-encoding.mjs` | Scans git-tracked text files for invalid UTF-8 byte sequences (mojibake corruption). |
+| `check-intake-card.mjs` | Pre-coding intake gate: blocks unfilled placeholders, missing domain boundaries, or unresolved `Open Questions`. |
+| `render-task-index.mjs` | Renders `.harness/TASK_INDEX.md` from task manifests (`--write` / `--check`). |
+| `run-loop-supervisor.mjs` | Bounded headless Verify -> Repair -> Retest supervisor and zero-popup agent Stop-Hook gate. |
 
 ## Common Commands
 

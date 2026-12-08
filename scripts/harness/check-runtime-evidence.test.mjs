@@ -73,3 +73,33 @@ test('check-runtime-evidence honors explicit runtimeSensitive metadata even with
   assert.equal(result.status, 1);
   assert.match(result.stdout, /runtime-sensitive task evidence has no runtime logs\/metrics\/traces\/performance signal/);
 });
+
+test('check-runtime-evidence rejects lazy local runtimeGap excuses while allowing qualified external hardware blockers', () => {
+  const root = createFixture();
+  fs.writeFileSync(
+    path.join(root, '.harness', 'evidence', 'runtime-task', 'commands.json'),
+    JSON.stringify({
+      taskId: '2026-12-10-lazy-gap',
+      linkage: { taskPacket: 'docs/harness/tasks/runtime-task.task.md' },
+      runtimeSensitive: true,
+      runtimeGap: 'not tested locally; deferred to hosted CI Playwright',
+      knownGaps: [],
+    }),
+  );
+  const lazy = spawnSync(process.execPath, [SCRIPT, '--strict', '--root', root], { encoding: 'utf8' });
+  assert.equal(lazy.status, 1);
+  assert.match(lazy.stdout, /cannot be bypassed with prose runtimeGap/);
+
+  fs.writeFileSync(
+    path.join(root, '.harness', 'evidence', 'runtime-task', 'commands.json'),
+    JSON.stringify({
+      taskId: '2026-12-10-external-hw',
+      linkage: { taskPacket: 'docs/harness/tasks/runtime-task.task.md' },
+      runtimeSensitive: true,
+      runtimeGap: 'EXTERNAL_PROVIDER_UNAVAILABLE: physical S3 appliance offline in isolated lab',
+      knownGaps: [],
+    }),
+  );
+  const external = spawnSync(process.execPath, [SCRIPT, '--strict', '--root', root], { encoding: 'utf8' });
+  assert.equal(external.status, 0);
+});
