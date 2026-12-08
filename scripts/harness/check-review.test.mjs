@@ -67,3 +67,22 @@ test('root check-review fails on malformed structural review metadata', () => {
   assert.equal(result.status, 1);
   assert.match(result.stdout, /structuralReview\.checks\[1\]|structuralReview\.findings\[0\]/);
 });
+
+
+test('root check-review rejects blocked/changes-requested verdicts and L2 primary-agent self-review in strict mode', () => {
+  const root = makeFixture();
+  const blockedPayload = JSON.parse(validReview().match(/```json\s*([\s\S]*?)\s*```/m)[1]);
+  blockedPayload.verdict = 'blocked';
+  writeReview(root, ['# Review', '', '## Machine Readable', '```json', JSON.stringify(blockedPayload, null, 2), '```'].join('\n'));
+  const blockedRes = spawnSync(process.execPath, [SCRIPT, '--strict', '--root', root], { encoding: 'utf8', windowsHide: true });
+  assert.equal(blockedRes.status, 1);
+  assert.match(blockedRes.stdout, /cannot pass strict closure/);
+
+  const selfReviewPayload = JSON.parse(validReview().match(/```json\s*([\s\S]*?)\s*```/m)[1]);
+  selfReviewPayload.tier = 'L2';
+  selfReviewPayload.reviewer = 'Primary agent self-review';
+  writeReview(root, ['# Review', '', '## Machine Readable', '```json', JSON.stringify(selfReviewPayload, null, 2), '```'].join('\n'));
+  const selfRes = spawnSync(process.execPath, [SCRIPT, '--strict', '--root', root], { encoding: 'utf8', windowsHide: true });
+  assert.equal(selfRes.status, 1);
+  assert.match(selfRes.stdout, /cannot be closed by primary-agent self-review/);
+});

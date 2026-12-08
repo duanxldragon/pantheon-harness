@@ -289,16 +289,13 @@ app | domain/<name> | service/<name> | package/<name> | infra | docs | method | 
 
 ## 4. Human Gate 规则
 
-任务包必须显式列出 human gates。没有 gate 时写 `none`。
+任务包必须显式列出终验或策略级 human gates（通常为维护者最终功能/视觉验收，或跨仓正式发版签发）；无额外中途门禁时写 `Final visual/functional acceptance only` 或 `none`。
 
-必须列为 gate 的事项：
+已纳入 `Scope -> In` 授权的可逆改动（如业务/系统迁移、权限/菜单/审计/i18n 变更、范围内旧代码清理）属于**高证据/独立审查触发项**，在中间开发循环自主完成并经门禁与独立只读审查闭环，**不得作为中途暂停向维护者重复请示的停点**。仅下列事项需维护者决策：
 
-- schema 或迁移变更
-- 删除文件或目录
-- 核心合同、公共 API 或上游合同变更
-- 下游仓库、插件或扩展 override 上游共享行为
-- 新依赖或新外部服务
-- 影响权限、菜单、审计、i18n 的模型变更
+- 扩大既定 `In / Out` 范围或引入未授权外部运行时依赖/外部服务
+- 跨仓库核心继承锁升级、正式 Release tag 发布或下游 override 上游共享行为
+- 门禁阻断策略豁免或外部不可逆生产环境变更
 
 ## 5. 工具使用
 

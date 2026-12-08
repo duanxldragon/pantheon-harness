@@ -30,6 +30,9 @@ English version: [README.md](./README.md)
 | `check-failure-registry.mjs` | 按可移植 taxonomy 校验 failure registry 表格。 |
 | `check-doc-frontmatter.mjs` | 校验 governed Markdown frontmatter 约定。 |
 | `check-encoding.mjs` | 扫描 git 跟踪的文本文件是否含非法 UTF-8 字节序列（乱码损坏）。 |
+| `check-intake-card.mjs` | 编码前准入卡机械门禁：阻断未填占位符、缺失分层归属或未清零的 `Open Questions`。 |
+| `render-task-index.mjs` | 基于任务 manifest 生成或校验 `.harness/TASK_INDEX.md`（`--write` / `--check`）。 |
+| `run-loop-supervisor.mjs` | 有界无弹窗“验证→自修→复测”外层循环监督器与 Agent Stop-Hook 门禁。 |
 
 ## 常用命令
 
