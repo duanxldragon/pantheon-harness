@@ -36,7 +36,7 @@ impeccable
 If the current tool does not support Codex skills, it must still execute under the same protocol:
 
 1. read this document and the current repository design-system docs
-2. use `.agents/prompts/implementation.md`, `.agents/prompts/review.md`, `.agents/prompts/qa.md`, or equivalent prompts
+2. use `config/agents/prompts/implementation.md`, `config/agents/prompts/review.md`, `config/agents/prompts/qa.md`, or equivalent prompts
 3. write visual evidence into `.harness/evidence/<task-id>/`, or use the same structure in PR or CI artifacts
 
 ## 3. Relationship To Other Design Tools
