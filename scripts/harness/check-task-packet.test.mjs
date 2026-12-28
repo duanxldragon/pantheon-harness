@@ -187,6 +187,16 @@ test('check-task-packet rejects an invalid primary layer value', () => {
   assert.match(result.stdout, /Invalid primary layer/);
 });
 
+test('check-task-packet accepts a wildcard business layer key', () => {
+  const root = makeFixture();
+  const packet = VALID_PACKET.replace(/^platform$/m, 'business/*');
+  fs.writeFileSync(path.join(root, 'docs', 'harness', 'tasks', 'sample.task.md'), packet);
+
+  const result = spawnSync(process.execPath, [SCRIPT, '--root', root], { encoding: 'utf8' });
+
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
 test('check-task-packet requires workspace context for an explicit cross-repository layer', () => {
   const root = makeFixture();
   const packet = VALID_PACKET.replace(/^platform$/m, 'inheritance-sync');
