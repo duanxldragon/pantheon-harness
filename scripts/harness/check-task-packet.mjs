@@ -27,7 +27,7 @@ const REQUIRED_SUBSECTIONS = {
   'Expected Files': ['Create', 'Modify', 'Do Not Touch'],
 };
 
-const PRIMARY_LAYER_PATTERN = /^[a-z][a-z0-9-]*(?:\/[a-z][a-z0-9-*]*)*$/;
+const PRIMARY_LAYER_PATTERN = /^[a-z][a-z0-9-]*(?:\/(?:[a-z][a-z0-9-]*|\*))*$/;
 
 const VALID_HARNESS_TEMPLATES = new Set([
   'admin-platform',

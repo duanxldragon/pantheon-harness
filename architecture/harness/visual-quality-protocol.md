@@ -36,7 +36,7 @@ impeccable
 如果当前工具没有 Codex skill 能力，也必须按同一协议执行：
 
 1. 先读取本文和当前仓库的设计系统文档。
-2. 使用 `.agents/prompts/implementation.md`、`.agents/prompts/review.md`、`.agents/prompts/qa.md` 或等价提示。
+2. 使用 `config/agents/prompts/implementation.md`、`config/agents/prompts/review.md`、`config/agents/prompts/qa.md` 或等价提示。
 3. 将视觉证据写入 `.harness/evidence/<task-id>/`，或在 PR / CI artifact 中使用同样结构。
 
 ## 3. 与其他设计工具关系
